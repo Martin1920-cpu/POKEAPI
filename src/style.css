@@ -77,3 +77,15 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+@font-face {
+  font-family: 'Pokemon Hollow';
+  src: url('./fonts/Pokemon-Hollow.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Ketchum';
+  src: url('/public/fonts/Ketchum.otf') format('truetype');
+}
