@@ -30,6 +30,13 @@
             </ul>
           </div>
           <div class="detail-section">
+            <h3>Debilidades</h3>
+            <div v-if="weaknesses.length > 0">
+              <span v-for="weak in weaknesses" :key="weak" class="type-badge" :class="weak">{{ weak }}</span>
+            </div>
+            <p v-else>No tiene debilidades conocidas.</p>
+          </div>
+          <div class="detail-section">
             <h3>Estadísticas Base</h3>
             <div v-for="stat in pokemon.stats" :key="stat.stat.name" class="stat-bar">
               <span class="stat-name">{{ stat.stat.name.toUpperCase() }}</span>
@@ -51,6 +58,7 @@ const searchTerm = ref('')
 const pokemon = ref(null)
 const cargando = ref(false)
 const error = ref(null)
+const weaknesses = ref([])
 
 const getTypeColor = (type) => {
   const colors = {
@@ -105,9 +113,18 @@ const buscarPokemon = async () => {
   cargando.value = true
   error.value = null
   pokemon.value = null
+  weaknesses.value = []
   try {
     const respuesta = await axios.get(`https://pokeapi.co/api/v2/pokemon/${searchTerm.value.toLowerCase()}`)
     pokemon.value = respuesta.data
+    // debilidades
+    const typePromises = pokemon.value.types.map(type => axios.get(type.type.url))
+    const typeResponses = await Promise.all(typePromises)
+    const allWeaknesses = new Set()
+    typeResponses.forEach(res => {
+      res.data.damage_relations.double_damage_from.forEach(weak => allWeaknesses.add(weak.name))
+    })
+    weaknesses.value = Array.from(allWeaknesses)
   } catch (err) {
     error.value = 'Pokémon no encontrado, ingrese un nombre o número válido.'
   } finally {
